@@ -44,4 +44,4 @@ Hey again it's Tagg, Tech Lead of the Goal Tracker team. You've extended the bac
 Go ahead and put up a pull request! Excellent job!
 
 # Resources
-- 
+Completed Commonwealth Bank Software Engineering Virtual Experience tasks.
