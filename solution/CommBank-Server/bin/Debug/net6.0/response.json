@@ -1,0 +1,14 @@
+[
+  {
+    "id": "69cd6d8afb2ee28bdb91c3e4",
+    "name": "My First Goal",
+    "targetAmount": 1000,
+    "targetDate": "2026-12-31T00:00:00Z",
+    "balance": 0,
+    "created": "2026-04-01T19:10:02.951Z",
+    "transactionIds": null,
+    "tagIds": null,
+    "userId": null,
+    "icon": null
+  }
+]
