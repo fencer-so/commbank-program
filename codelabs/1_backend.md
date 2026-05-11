@@ -123,7 +123,7 @@ using MongoDB.Driver;
 
 namespace CommBank.Services;
 
-public class GoalsService : IGoalsService
+public sService : IGoalsService
 {
     private readonly IMongoCollection<Goal> _goalsCollection;
 

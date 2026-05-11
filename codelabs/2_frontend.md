@@ -83,12 +83,22 @@ export function GoalManager(props: Props) {
   const hasIcon = () => icon != null
 
   const pickEmojiOnClick = (emoji: BaseEmoji, event: MouseEvent) => {
-    // TODO(stop event propogation)
-    // TODO(set icon locally)
-    // TODO(close emoji picker)
-    // TODO(create updated goal)
-    // TODO(update store)
-    // TODO(update database)
+   const pickEmojiOnClick = (emoji: BaseEmoji, event: MouseEvent) => {
+  event.stopPropagation()
+
+  setIcon(emoji.native)
+  setEmojiPickerIsOpen(false)
+
+  const updatedGoal: Goal = {
+    ...props.goal,
+    icon: emoji.native ?? props.goal.icon,
+    name: name ?? props.goal.name,
+    targetDate: targetDate ?? props.goal.targetDate,
+    targetAmount: targetAmount ?? props.goal.targetAmount,
+  }
+
+  dispatch(updateGoalRedux(updatedGoal))
+}
   }
 
   return (
