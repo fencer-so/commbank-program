@@ -34,8 +34,7 @@ export function GoalManager(props: Props) {
     </AddIconButtonContainer>
     {/* ... */}
   )
-}
-```
+}```
 
 - [ ] Add an `Icon` component that:
   - [ ] Is only visible when there is an icon
