@@ -1,85 +1,132 @@
-# Modify The Goal Manager So Users Can Add And Change Icons
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import 'emoji-mart/css/emoji-mart.css';
+import { Picker } from 'emoji-mart';
+import { Goal } from '../../types/Goal'; // adjust relative import if needed
+import { addGoal, updateGoal } from '../../store/goalsSlice'; // adjust relative import if needed
+import './GoalManager.css';
 
-- [ ] Add an `Add icon` component that:
-  - [ ] Is only visible when there is no icon
-  - [ ] Uses `TransparentButton` component
-  - [ ] Opens the emoji picker component
-
-```ts
-// GoalManager.tsx
-
-export function GoalManager(props: Props) {
-  // ...
-
-  const [icon, setIcon] = useState<string | null>(null)
-
-  useEffect(() => {
-    setIcon(props.goal.icon)
-  }, [props.goal.id, props.goal.icon])
-
-  const hasIcon = () => icon != null
-
-  const addIconOnClick = (event: React.MouseEvent) => {
-    event.stopPropagation()
-    setEmojiPickerIsOpen(true)
-  }
-
-  return (
-    {/* ... */}
-    <AddIconButtonContainer hasIcon={hasIcon()}>
-      <TransparentButton onClick={addIconOnClick}>
-        <FontAwesomeIcon icon={faSmile} size="2x" />
-        <AddIconButtonText>Add icon</AddIconButtonText>
-      </TransparentButton>
-    </AddIconButtonContainer>
-    {/* ... */}
-  )
-}
-```
-
-- [ ] Add an `Icon` component that:
-  - [ ] Is only visible when there is an icon
-  - [ ] Uses `TransparentButton` component
-  - [ ] Displays the icon with `font-size: 5.5rem;`
-  - [ ] Opens the emoji picker component
-
-```ts
-// GoalIcon.tsx
-
-const Icon = styled.h1`
-  font-size: 6rem;
-  cursor: pointer;
-`
-
-export default function GoalIcon(props: Props) {
-  return (
-    <TransparentButton onClick={props.onClick}>
-      <Icon>{props.icon}</Icon>
-    </TransparentButton>
-  )
+interface GoalManagerProps {
+  goal?: Goal;
+  onClose: () => void;
 }
 
-// GoalManager.tsx
+export const GoalManager: React.FC<GoalManagerProps> = ({ goal, onClose }) => {
+  const dispatch = useDispatch();
 
-type GoalIconContainerProps = { shouldShow: boolean }
+  const [title, setTitle] = useState<string>(goal?.title || '');
+  const [targetAmount, setTargetAmount] = useState<number | string>(
+    goal?.targetAmount || ''
+  );
+  const [currentAmount, setCurrentAmount] = useState<number | string>(
+    goal?.currentAmount || 0
+  );
+  const [icon, setIcon] = useState<string>(goal?.icon || '🎯');
+  const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
 
-const GoalIconContainer = styled.div<GoalIconContainerProps>`
-  display: ${(props) => (props.shouldShow ? 'flex' : 'none')};
-`
+  const handleSelectEmoji = (emoji: any) => {
+    setIcon(emoji.native);
+    setShowEmojiPicker(false);
+  };
 
-export function GoalManager(props: Props) {
-  // ...
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
 
-  const hasIcon = () => icon != null
+    const goalData: Goal = {
+      id: goal ? goal.id : Date.now().toString(),
+      title,
+      targetAmount: Number(targetAmount),
+      currentAmount: Number(currentAmount),
+      icon: icon || '🎯',
+    };
 
-  const goal = useAppSelector(selectGoalsMap)[props.goal.id]
+    if (goal) {
+      dispatch(updateGoal(goalData));
+    } else {
+      dispatch(addGoal(goalData));
+    }
+
+    onClose();
+  };
 
   return (
-    {/* ... */}
-    <GoalIconContainer shouldShow={hasIcon()}>
-      <GoalIcon icon={goal.icon} onClick={addIconOnClick} />
-    </GoalIconContainer>
-    {/* ... */}
-  )
-}
-```
+    <div className="goal-manager-modal">
+      <div className="goal-manager-content">
+        <h2>{goal ? 'Edit Goal' : 'Add New Goal'}</h2>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group icon-group">
+            <label>Icon</label>
+            <div className="icon-picker-wrapper">
+              <button
+                type="button"
+                className="icon-preview-btn"
+                onClick={() => setShowEmojiPicker((prev) => !prev)}
+              >
+                <span className="goal-icon-display">{icon || '➕'}</span>
+                <span className="icon-change-text">Change Icon</span>
+              </button>
+
+              {showEmojiPicker && (
+                <div className="emoji-picker-container">
+                  <Picker
+                    onSelect={handleSelectEmoji}
+                    title="Pick your icon"
+                    emoji="point_up"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="title">Goal Title</label>
+            <input
+              id="title"
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., House Deposit, Holiday Trip"
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="targetAmount">Target Amount ($)</label>
+            <input
+              id="targetAmount"
+              type="number"
+              required
+              min="1"
+              value={targetAmount}
+              onChange={(e) => setTargetAmount(e.target.value)}
+              placeholder="e.g., 5000"
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="currentAmount">Current Saved Amount ($)</label>
+            <input
+              id="currentAmount"
+              type="number"
+              min="0"
+              value={currentAmount}
+              onChange={(e) => setCurrentAmount(e.target.value)}
+              placeholder="e.g., 1000"
+            />
+          </div>
+
+          <div className="form-actions">
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary">
+              {goal ? 'Save Changes' : 'Create Goal'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default GoalManager;
