@@ -13,7 +13,7 @@
 
 {
   "ConnectionStrings": {
-    "CommBank": "{CONNECTION_STRING}"
+    "CommBank": "mongodb+srv://boopathibunny133_db_user:bunny133@cluster0.cigc1yf.mongodb.net/"
   }
 }
 ```
